@@ -41,7 +41,7 @@ int main() {
   serverAddress.sin_port = htons(25575);
   serverAddress.sin_addr.s_addr = INADDR_ANY;
 
-//  inet_pton(AF_INET, "ur setvers ip here", &serverAddress.sin_addr); // paste ip address of server here if server is not in local network
+//  inet_pton(AF_INET, "ur_server_ip", &serverAddress.sin_addr); // paste ip address of server here if server is not in local network
 
   if(connect(clientSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) < 0) {
     std::cerr << "Connection failed.\n";
