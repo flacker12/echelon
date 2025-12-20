@@ -1,7 +1,11 @@
 #include <cstddef>
+#include <cstdlib>
+#include <fstream>
 #include <iostream>
+#include <unistd.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <stdlib.h>
 #include <string>
 #include <unistd.h>
 #include <thread>
@@ -11,6 +15,8 @@
 
 std::vector<int> clients;
 std::mutex clients_mutex;
+
+int logFilesize = 0;
 
 void broadcast_message(int sender_socket, const char* message, size_t length) {
   std::lock_guard<std::mutex> lock(clients_mutex);
@@ -37,7 +43,7 @@ int main() {
 
   while(true) {
     int clientSocket = accept(serverSocket, nullptr, nullptr);
-    std::cout << "client connected\n";
+    std::cout << "Client connected.\n";
 
     {
       std::lock_guard<std::mutex> lock(clients_mutex);
@@ -48,11 +54,23 @@ int main() {
       while(true) {
         char buffer[1024] = {0};
         int bytes = recv(clientSocket, buffer, sizeof(buffer), 0);
+            
 
         if (bytes > 0) {
-          std::cout << buffer << "\n";
+          std::ofstream file("chatlog.txt", std::ios::app);
+          if(!file.is_open()) {
+            
+          }
+          
+          std::string logMsg(buffer, bytes);
 
+          std::cout << logMsg << std::endl;
+
+          file << logMsg << "\n";
+          file.flush();
+          
           broadcast_message(clientSocket, buffer, bytes);
+
         } else if (bytes == 0) {
           std::cout << "Client disconnected.\n";
           break;
