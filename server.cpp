@@ -16,7 +16,6 @@
 std::vector<int> clients;
 std::mutex clients_mutex;
 
-int logFilesize = 0;
 
 void broadcast_message(int sender_socket, const char* message, size_t length) {
   std::lock_guard<std::mutex> lock(clients_mutex);
@@ -58,12 +57,8 @@ int main() {
 
         if (bytes > 0) {
           std::ofstream file("chatlog.txt", std::ios::app);
-          if(!file.is_open()) {
-            
-          }
           
           std::string logMsg(buffer, bytes);
-
           std::cout << logMsg << std::endl;
 
           file << logMsg << "\n";
